@@ -1,0 +1,41 @@
+#ifndef TAS_H
+#define TAS_H
+
+#include <stdlib.h>
+
+typedef struct mutex_tas {
+    int lock;
+} mutex_tas_t;
+
+static inline void mutex_tas_init(mutex_tas_t *mutex)
+{
+    mutex->lock = 0;
+}
+
+static inline void mutex_tas_lock(mutex_tas_t *mutex)
+{
+    int tmp;
+    __asm__ (
+        "1:\n\t"
+        "movl $1, %0\n\t"
+        "xchgl %0, %1\n\t"
+        "testl %0, %0\n\t"
+        "jnz 1b"
+        : "=&r"(tmp), "+m"(mutex->lock)
+        :
+        : "cc", "memory"
+    );
+}
+
+static inline void mutex_tas_unlock(mutex_tas_t *mutex)
+{
+    int tmp = 0;
+    __asm__ (
+        "xchgl %0, %1"
+        : "+r"(tmp), "+m"(mutex->lock)
+        :
+        : "cc", "memory"
+    );
+}
+
+#endif // TAS_H

@@ -1,0 +1,6 @@
+- Ajouter l'option -O0 afin d'eviter que le compilateur n'effectue des optimisation non-désirées
+
+- Utiliser un dossier bin a la racine du projet pour contenir tous les executables
+
+- la commande de mon make doit etre 
+    gcc src/part_number/*.c -o bin/mon_programme
