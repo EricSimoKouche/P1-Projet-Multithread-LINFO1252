@@ -4,3 +4,11 @@
 
 - la commande de mon make doit etre 
     gcc src/part_number/*.c -o bin/mon_programme
+
+
+le fichier expiments est execute par la machine, ce qui veut dire 
+qu'il va : 
+    - Compiler tous les fichiers .c  (avec la commande make)
+    - lancer la construction des fichiers csv dans le dossier results/ (make test) 
+    make test va lancer lancer les scripts benchmarks de chaque partie 
+    - lancer la construction des graphes avec la fonction generate_plot.py 

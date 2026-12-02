@@ -7,15 +7,16 @@ typedef struct mutex_tas {
     int lock;
 } mutex_tas_t;
 
-static inline void mutex_tas_init(mutex_tas_t *mutex)
+static inline int mutex_tas_init(mutex_tas_t *mutex)
 {
     mutex->lock = 0;
+    return 0;
 }
 
 static inline void mutex_tas_lock(mutex_tas_t *mutex)
 {
     int tmp;
-    __asm__ (
+    __asm__ volatile (
         "1:\n\t"
         "movl $1, %0\n\t"
         "xchgl %0, %1\n\t"
@@ -30,7 +31,7 @@ static inline void mutex_tas_lock(mutex_tas_t *mutex)
 static inline void mutex_tas_unlock(mutex_tas_t *mutex)
 {
     int tmp = 0;
-    __asm__ (
+    __asm__ volatile (
         "xchgl %0, %1"
         : "+r"(tmp), "+m"(mutex->lock)
         :

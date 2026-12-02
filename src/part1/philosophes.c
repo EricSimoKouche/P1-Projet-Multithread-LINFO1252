@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
 
     int PHILOSOPHES = atoi(argv[1]), err;
     if (PHILOSOPHES <= 1) {
-        printf("The number of philosophes has to be at least 3\n");
+        printf("The number of philosophes has to be at least 2\n");
         return -1;
     }
     pthread_t philosophes[PHILOSOPHES];
