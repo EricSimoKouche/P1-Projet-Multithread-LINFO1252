@@ -9,7 +9,7 @@ typedef struct Data {
     pthread_mutex_t *baguettes;
 } Data_t;
 
-void mange(int id)
+void mange()
 {
     // printf("Philosophe [%d] mange\n", id);
 }
@@ -33,7 +33,7 @@ void *philosophe(void *arg)
             pthread_mutex_lock(&(data->baguettes[right]));
             pthread_mutex_lock(&(data->baguettes[left]));
         }
-        mange(data->id);
+        mange();
 
         pthread_mutex_unlock(&(data->baguettes[right]));
         pthread_mutex_unlock(&(data->baguettes[left]));
