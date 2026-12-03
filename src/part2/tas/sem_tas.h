@@ -7,7 +7,7 @@ typedef struct sem_tas {
     uint32_t count;
 } sem_tas_t;
 
-static inline int sem_tas_init (sem_tas_t *sem, int pshared, uint32_t value)
+static inline int sem_tas_init (sem_tas_t *sem, uint32_t value)
 {
     sem->count = value;
     return 0;
@@ -15,30 +15,29 @@ static inline int sem_tas_init (sem_tas_t *sem, int pshared, uint32_t value)
 
 static inline void sem_tas_wait(sem_tas_t *sem) 
 {
-    uint32_t tmp;
+    uint32_t expected, desired;
     __asm__ volatile (
         "1:\n\t"
-        "movl %1, %0\n\t"
-        "cmpl $0, %0\n\t"
-        "je 1b\n\t"
-        "sub $1, %0\n\t"
-        "xchgl %0, %1"
-        : "=&r"(tmp), "+m"(sem->count)
+        "movl %2, %0\n\t"
+        "2:\n\t"
+        "testl %0, %0\n\t"
+        "jz 1b\n\t"
+        "leal -1(%0), %1\n\t"
+        "lock cmpxchgl %1, %2\n\t"
+        "jnz 2b"
+        : "=&a"(expected), "=&r"(desired), "+m"(sem->count)
         :
-        : "cc", "memory"
+        : "cc", "memory", "ecx"
     );
 }
 
 static inline void sem_tas_post(sem_tas_t *sem) 
 {
-    uint32_t tmp;
     __asm__ volatile (
-        "movl %1, %0\n\t"
-        "addl $1, %0\n\t"
-        "xchgl %0, %1"
-        : "=&r"(tmp), "+m"(sem->count)
+        "lock addl $1, %0\n\t"
+        : "+m"(sem->count)
         :
-        : "cc", "memory"
+        : "cc", "memory", "ecx"
     ); 
 }
 

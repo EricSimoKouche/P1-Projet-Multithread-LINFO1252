@@ -18,7 +18,7 @@ typedef struct Data {
     sem_tas_t *full;
 } Data_t;
 
-void insert_item(int id, int item) 
+void insert_item(int item) 
 {
     for (int i = 0; i < BUFFER_SIZE; i++) 
     {
@@ -48,7 +48,7 @@ void *producer(void *arg)
             break;
         }
 
-        insert_item(data->id, data->id);
+        insert_item(data->id);
 
         mutex_tas_unlock(data->mutex);
         sem_tas_post(data->full);
@@ -59,7 +59,7 @@ void *producer(void *arg)
     return (NULL);
 }
 
-void remove_item(int id)
+void remove_item()
 {
     for (int i = 0; i < BUFFER_SIZE; i++) 
     {
@@ -81,7 +81,7 @@ void *consumer(void *arg)
         sem_tas_wait(data->full);
         mutex_tas_lock(data->mutex);
         
-        remove_item(data->id);
+        remove_item();
         if (consumed_elts >= TOTAL_TARGET)
         {
             // printf("Objectif du jour atteint (Consomer)\n");
@@ -113,7 +113,7 @@ int main(int argc, char *argv[])
     mutex_tas_t mutex;
     sem_tas_t empty;
     sem_tas_t full;
-    int prod = atoi(argv[1]), cons = atoi(argv[2]), err, ids[MAX(prod, cons)];
+    int prod = atoi(argv[1]), cons = atoi(argv[2]), err;
     pthread_t producers[prod], consumers[cons];
     Data_t *args;
 
@@ -122,11 +122,11 @@ int main(int argc, char *argv[])
     if (err != 0)
         error(EXIT_FAILURE, errno, "mutex_tas_init");
 
-    err = sem_tas_init(&empty, 0, BUFFER_SIZE);
+    err = sem_tas_init(&empty, BUFFER_SIZE);
     if (err != 0)
         error(EXIT_FAILURE, errno, "sem_tas_init (empty)");
 
-    err = sem_tas_init(&full, 0, 0);
+    err = sem_tas_init(&full, 0);
     if (err != 0)
         error(EXIT_FAILURE, errno, "sem_tas_init (full)");
 

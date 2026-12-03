@@ -12,7 +12,7 @@ typedef struct Data {
     mutex_tas_t *baguettes;
 } Data_t;
 
-void mange(int id) 
+void mange() 
 {
     // printf("Philosophe [%d] mange\n", id);
 }
@@ -36,7 +36,7 @@ void *philosophe(void *arg)
             mutex_tas_lock(&(data->baguettes[right]));
             mutex_tas_lock(&(data->baguettes[left]));
         }
-        mange(data->id);
+        mange();
 
         mutex_tas_unlock(&(data->baguettes[right]));
         mutex_tas_unlock(&(data->baguettes[left]));
