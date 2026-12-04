@@ -8,7 +8,7 @@ PART2 		= $(addprefix build/part2/, $(COMPARE))
 PART2_TAS	= $(addprefix build/part2/tas/, $(addsuffix _tas, $(PROGS)))
 PART2_TATAS	= $(addprefix build/part2/tatas/, $(addsuffix _tatas, $(PROGS)))
 
-.PHONY: all clean test 
+.PHONY: all clean results test graph
 
 all: $(PART1) $(PART2) $(PART2_TAS) $(PART2_TATAS)
 
@@ -28,14 +28,17 @@ build/part2/tatas/%: src/part2/tatas/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I./src/part2/tatas -o $@ $<
 
-result:
+results:
 	mkdir -p "results"
 
-test: all 
+test: all results
 	./src/part1/benchmark_part1.sh
 	./src/part2/tas/benchmark_tas.sh
 	./src/part2/tatas/benchmark_tatas.sh
 	./src/part2/benchmark_compare_lock.sh
+
+graph:
+	python3 graphes/generate_plot.py
 
 clean:
 	rm -rf build results

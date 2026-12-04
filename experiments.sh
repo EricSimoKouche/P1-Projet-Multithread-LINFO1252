@@ -8,7 +8,7 @@ compare_lock="results/compare_lock.csv"
 make 
 
 # 2. Creation du fichier results
-make result
+make results
 
 # 3. Création et Remplissage des êntetes de chacun des fichiers csv 
 for f in "$philosophes" "$producer_consumer" "$reader_writer" "$compare_lock" ; do 

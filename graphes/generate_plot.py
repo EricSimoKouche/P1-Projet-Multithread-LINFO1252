@@ -1,78 +1,58 @@
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
-# Common parameters
+# Paramètres communs
 group_spacing = 1
 bar_spacing = 0.25
 edgecolor = 'black'
-ax_grid = True
-ncols = 2
 
-phil = pd.read_csv("results/philosophes.csv", sep=',')
-prod_cons = pd.read_csv("results/producer_consumer.csv", sep=',')
-# read_writ = pd.read_csv("results/reader_writer.csv", sep=',')
-# compare_lock = pd.read_csv("results/copare_lock.csv", sep=',')
-
-fig, (ax1, ax2) = plt.subplots(2, 1)
-
-# Philosophes 
-phil_posix = phil.query("Primitive == 'POSIX'")
-phil_tas = phil.query("Primitive == 'TAS'")
-
-phil_posix_2_mean   = phil_posix.query("N_Threads == 2")['Time'].values.mean()
-phil_posix_4_mean   = phil_posix.query("N_Threads == 4")['Time'].values.mean()
-phil_posix_8_mean   = phil_posix.query("N_Threads == 8")['Time'].values.mean()
-phil_posix_16_mean  = phil_posix.query("N_Threads == 16")['Time'].values.mean()
-phil_posix_32_mean  = phil_posix.query("N_Threads == 32")['Time'].values.mean()
-
-phil_tas_2_mean   = phil_tas.query("N_Threads == 2")['Time'].values.mean()
-phil_tas_4_mean   = phil_tas.query("N_Threads == 4")['Time'].values.mean()
-phil_tas_8_mean   = phil_tas.query("N_Threads == 8")['Time'].values.mean()
-phil_tas_16_mean  = phil_tas.query("N_Threads == 16")['Time'].values.mean()
-phil_tas_32_mean  = phil_tas.query("N_Threads == 32")['Time'].values.mean()
-
-time_means = {
-    'Posix' : (phil_posix_2_mean, phil_posix_4_mean, phil_posix_8_mean, phil_posix_16_mean, phil_posix_32_mean),
-    'Tas'   : (phil_tas_2_mean, phil_tas_4_mean, phil_tas_8_mean, phil_tas_16_mean, phil_tas_32_mean)
+# Un fichier CSV (colonnes : N_Threads,Time,Primitive) par application
+applications = {
+    'Philosophes':               "results/philosophes.csv",
+    'Producer Consumer':         "results/producer_consumer.csv",
+    'Reader Writer':             "results/reader_writer.csv",
+    'Compare Lock':              "results/compare_lock.csv",
 }
 
-res = ax1.grouped_bar(time_means, tick_labels=(2, 4, 8, 16, 32), group_spacing=group_spacing, bar_spacing=bar_spacing, edgecolor=edgecolor)
-        
-ax1.set_ylabel('Time (seconds)')
-ax1.set_title('Philosophes - Performance comparaison')
-ax1.legend(loc='upper left', ncols=ncols)
-ax1.set_ylim(0, 20)
-ax1.grid(ax_grid)
+fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+axes = axes.flatten()  # pour parcourir les 4 sous-graphes avec une simple boucle
 
-# Producer consumer
-prod_cons_posix = prod_cons.query("Primitive == 'POSIX'")
-prod_cons_tas = prod_cons.query("Primitive == 'TAS'")
+for ax, (titre, fichier) in zip(axes, applications.items()):
+    data = pd.read_csv(fichier, sep=',')
 
-prod_cons_posix_2_mean   = prod_cons_posix.query("N_Threads == 2")['Time'].values.mean()
-prod_cons_posix_4_mean   = prod_cons_posix.query("N_Threads == 4")['Time'].values.mean()
-prod_cons_posix_8_mean   = prod_cons_posix.query("N_Threads == 8")['Time'].values.mean()
-prod_cons_posix_16_mean  = prod_cons_posix.query("N_Threads == 16")['Time'].values.mean()
-prod_cons_posix_32_mean  = prod_cons_posix.query("N_Threads == 32")['Time'].values.mean()
+    # Temps moyen pour chaque (nombre de threads, primitive) :
+    # une ligne par nombre de threads, une colonne par primitive
+    moyennes = data.pivot_table(index='N_Threads', columns='Primitive',
+                                values='Time', aggfunc='mean')
 
-prod_cons_tas_2_mean   = prod_cons_tas.query("N_Threads == 2")['Time'].values.mean()
-prod_cons_tas_4_mean   = prod_cons_tas.query("N_Threads == 4")['Time'].values.mean()
-prod_cons_tas_8_mean   = prod_cons_tas.query("N_Threads == 8")['Time'].values.mean()
-prod_cons_tas_16_mean  = prod_cons_tas.query("N_Threads == 16")['Time'].values.mean()
-prod_cons_tas_32_mean  = prod_cons_tas.query("N_Threads == 32")['Time'].values.mean()
+    # Une série de barres par primitive (toutes celles présentes dans le fichier)
+    time_means = {}
+    for primitive in moyennes.columns:
+        time_means[primitive] = moyennes[primitive].values
+    
+        # Écart-type du temps pour chaque (nombre de threads, primitive)
+    ecarts = data.pivot_table(index='N_Threads', columns='Primitive',
+                              values='Time', aggfunc='std')
 
-time_means = {
-    'Posix' : (prod_cons_posix_2_mean, prod_cons_posix_4_mean, prod_cons_posix_8_mean, prod_cons_posix_16_mean, prod_cons_posix_32_mean),
-    'Tas'   : (prod_cons_tas_2_mean, prod_cons_tas_4_mean, prod_cons_tas_8_mean, prod_cons_tas_16_mean, prod_cons_tas_32_mean)
-}
+    res = ax.grouped_bar(time_means, tick_labels=list(moyennes.index),
+                         group_spacing=group_spacing, bar_spacing=bar_spacing,
+                         edgecolor=edgecolor)
 
-res = ax2.grouped_bar(time_means, tick_labels=(2, 4, 8, 16, 32), group_spacing=group_spacing, bar_spacing=bar_spacing, edgecolor=edgecolor)
-        
-ax2.set_ylabel('Time (seconds)')
-ax2.set_title('Producer Consumer - Performance comparaison')
-ax2.legend(loc='upper left', ncols=ncols)
-ax2.set_ylim(0, 40)
-ax2.grid(ax_grid)
+    # Barres de variance : un trait vertical (moyenne ± écart-type) sur chaque barre
+    for conteneur, primitive in zip(res.bar_containers, moyennes.columns):
+        x = []
+        for barre in conteneur:
+            x.append(barre.get_x() + barre.get_width() / 2)  # milieu de la barre
+        ax.errorbar(x, moyennes[primitive].values, yerr=ecarts[primitive].values,
+                    fmt='none', ecolor='black', capsize=3)
 
+    ax.set_xlabel('Nombre de threads')
+    ax.set_ylabel('Temps moyen (secondes)')
+    ax.set_title(titre + ' - Comparaison des performances')
+    ax.legend(loc='upper left')
+    ax.grid(True)
+
+plt.tight_layout()
+plt.savefig("results/performances.png", dpi=150)
 plt.show()
 plt.close()

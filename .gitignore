@@ -56,4 +56,3 @@ dkms.conf
 
 .env/
 build/
-results/
