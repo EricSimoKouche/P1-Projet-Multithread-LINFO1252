@@ -41,4 +41,9 @@ static inline void sem_tas_post(sem_tas_t *sem)
     ); 
 }
 
+static inline int sem_tas_destroy(sem_tas_t *sem){
+    return 0;
+}
+
+
 #endif // SEM_TAS_H
