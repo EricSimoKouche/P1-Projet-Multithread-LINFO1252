@@ -129,8 +129,8 @@ int main(int argc, char *argv[]) {
     handle_error(mutex_tas_init(&mutex_writecount), "mutex_tas_init");
     handle_error(mutex_tas_init(&z), "mutex_tas_init");
 
-    handle_error(sem_tas_init(&wsem, 0, 1), "sem_tas_tas_init");
-    handle_error(sem_tas_init(&rsem, 0, 1), "sem_tas_tas_init");
+    handle_error(sem_tas_init(&wsem, 1), "sem_tas_tas_init");
+    handle_error(sem_tas_init(&rsem, 1), "sem_tas_tas_init");
 
     // Allocation mémoire pour les arguments
     Data_threads *args = malloc((read + write) * sizeof(Data_threads));

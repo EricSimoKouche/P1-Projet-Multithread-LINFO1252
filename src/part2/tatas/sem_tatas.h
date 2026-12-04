@@ -11,7 +11,7 @@ typedef struct sem_tatas {
 } sem_tatas_t;
 
 
-static inline int sem_tatas_init (sem_tatas_t *sem, int pshared, uint32_t value)
+static inline int sem_tatas_init (sem_tatas_t *sem, uint32_t value)
 {
     sem->count = value;
     mutex_tatas_init(&(sem->lock));
@@ -45,6 +45,9 @@ static inline void sem_tatas_post(sem_tatas_t *sem)
 }
 
 static inline int sem_tatas_destroy(sem_tatas_t *sem){
+    if (sem == NULL) { 
+        return -1; 
+    } 
     return 0;
 }
 

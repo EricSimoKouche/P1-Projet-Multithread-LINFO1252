@@ -1,45 +1,45 @@
 #!/bin/bash 
 THREADS=(2 4 8 16 32) 
-RUNS=5 TMP=$(mktemp) 
+RUNS=5 
+TMP=$(mktemp) 
 PRIMITIVE="POSIX" 
 
 # Dossier de destination des résultats (racine du projet : P1/results/) 
-RESULTS_DIR="../../results" 
-mkdir -p "$RESULTS_DIR" 
+RESULTS_DIR="results" 
+
+# Fichier de destination des resultats 
+philosophes="$RESULTS_DIR/philosophes.csv"
+producer_consumer="$RESULTS_DIR/producer_consumer.csv"
+reader_writer="$RESULTS_DIR/reader_writer.csv"
+
+# Dossier des fichier obtenues après compilation 
+BUILD_DIR="build/part1"
 
 # Suppression automatique du fichier temporaire à la fin du script 
 trap "rm -f $TMP" EXIT 
 
 # 1\. Philosophes 
-FILENAME="$RESULTS_DIR/philosophes.csv" 
-echo "N\_Threads,Time,Primitive" > "$FILENAME" 
-for ((run=1; run<=RUNS; run++)); do 
-    for X in "${THREADS[@]}"; do 
-    /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./philosophes $X > /dev/null 2>&1 
-    cat "$TMP" >> "$FILENAME" 
+for X in "${THREADS[@]}"; do
+    for ((run=1; run<=RUNS; run++)); do
+        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" "$BUILD_DIR/philosophes" $X > /dev/null 2>&1 
+        cat "$TMP" >> "$philosophes" 
     done 
 done 
 
 # 2\. Producer Consumer 
-FILENAME="$RESULTS_DIR/prod_cons.csv" 
-echo "N\_Threads,Time,Primitive" > "$FILENAME" 
-
-for ((run=1; run <= RUNS; run++)); do 
-    for X in "${THREADS[@]}"; do 
+for X in "${THREADS[@]}"; do
+    for ((run=1; run<=RUNS; run++)); do 
         arg=$((X/2)) 
-        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./producer_consumer $arg $arg > /dev/null 2>&1 
-        cat "$TMP" >> "$FILENAME" 
+        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" "$BUILD_DIR/producer_consumer" $arg $arg > /dev/null 2>&1 
+        cat "$TMP" >> "$producer_consumer" 
     done 
 done 
 
 # 3\. Reader Writer 
-FILENAME="$RESULTS_DIR/reader_writer.csv" 
-echo "N\_Threads,Time,Primitive" >"$FILENAME" 
-
-for ((run=1; run <= RUNS; run++)); do 
-    for X in "${THREADS[@]}"; do 
+for X in "${THREADS[@]}"; do
+    for ((run=1; run<=RUNS; run++)); do 
         arg=$((X/2)) 
-        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./reader_writer $arg $arg > /dev/null 2>&1 
-        cat "$TMP" >> "$FILENAME" 
+        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" "$BUILD_DIR/reader_writer" $arg $arg > /dev/null 2>&1 
+        cat "$TMP" >> "$reader_writer" 
     done 
 done

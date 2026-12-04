@@ -42,6 +42,8 @@ static inline void sem_tas_post(sem_tas_t *sem)
 }
 
 static inline int sem_tas_destroy(sem_tas_t *sem){
+    if (sem == NULL) 
+        return -1;
     return 0;
 }
 

@@ -1,5 +1,4 @@
 #include "tatas.h"
-#include "sem_tatas.h"
 #include <pthread.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -13,7 +12,7 @@ typedef struct Data {
     mutex_tatas_t *baguettes;
 } Data_t;
 
-void mange(int id) 
+void mange() 
 {
     // printf("Philosophe [%d] mange\n", id);
 }
@@ -37,7 +36,7 @@ void *philosophe(void *arg)
             mutex_tatas_lock(&(data->baguettes[right]));
             mutex_tatas_lock(&(data->baguettes[left]));
         }
-        mange(data->id);
+        mange();
 
         mutex_tatas_unlock(&(data->baguettes[right]));
         mutex_tatas_unlock(&(data->baguettes[left]));

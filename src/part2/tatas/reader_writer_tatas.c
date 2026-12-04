@@ -128,8 +128,8 @@ int main(int argc, char *argv[]) {
     handle_error(mutex_tatas_init(&mutex_writecount), "mutex_tatas_init");
     handle_error(mutex_tatas_init(&z), "mutex_tatas_init");
 
-    handle_error(sem_tatas_init(&wsem, 0, 1), "sem_tatas_init");
-    handle_error(sem_tatas_init(&rsem, 0, 1), "sem_tatas_init");
+    handle_error(sem_tatas_init(&wsem, 1), "sem_tatas_init");
+    handle_error(sem_tatas_init(&rsem, 1), "sem_tatas_init");
 
     // Allocation mémoire pour les arguments
     Data_threads *args = malloc((read + write) * sizeof(Data_threads));
