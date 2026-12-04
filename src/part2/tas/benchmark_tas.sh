@@ -3,36 +3,45 @@ RUNS=5
 TMP=$(mktemp)
 PRIMITIVE="TAS"
 
+# Dossier de destination des résultats (racine du projet : P1/results/) 
+RESULTS_DIR="../../../results" 
+mkdir -p "$RESULTS_DIR" 
 
-# 1. Philosophes 
-FILENAME="results/philosophes.csv"
+# Suppression automatique du fichier temporaire à la fin du script 
+trap "rm -f $TMP" EXIT 
+
+# 1\. Philosophes 
+FILENAME="$RESULTS_DIR/philosophes.csv" 
+echo "N_Threads,Time,Primitive" >> "$FILENAME"
+
 
 for ((run=1; run<=RUNS; run++)); do 
     for X in "${THREADS[@]}"; do
-        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./build/part2/tas/philosophes_tas $X  2>&1
+        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./philosophes_tas $X > /dev/null 2>&1
         cat "$TMP" >> "$FILENAME" 
     done
 done
 
 # 2. Producer Consumer
-FILENAME="results/producer_consumer.csv"
+FILENAME="$RESULTS_DIR/prod_cons.csv"
+echo "N_Threads,Time,Primitive" >> "$FILENAME"
 
 for ((run=1; run<=RUNS; run++)); do 
     for X in "${THREADS[@]}"; do
         arg=$((X/2))
-        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./build/part2/tas/producer_consumer_tas $arg $arg  2>&1
+        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./producer_consumer_tas $arg $arg > /dev/null 2>&1
         cat "$TMP" >> "$FILENAME" 
     done
 done
 
-# # 3. Reader  Writer
-# FILENAME="results/reader_writer.csv"
-# echo "N_Threads,Time,Primitive" > "$FILENAME"
+#3. Reader  Writer
+FILENAME="$RESULTS_DIR/reader_writer.csv" 
+echo "N\_Threads,Time,Primitive" >> "$FILENAME"
 
-# for ((run=1; run<=RUNS; run++)); do 
-#     for X in "${THREADS[@]}"; do
-#         arg=$((X/2))
-#         /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./build/part1/reader_writer $arg $arg  2>&1
-#         cat "$TMP" >> "$FILENAME" 
-#     done
-# done
+for ((run=1; run<=RUNS; run++)); do 
+   for X in "${THREADS[@]}"; do
+        arg=$((X/2))
+        /usr/bin/time -f "$X,%e,$PRIMITIVE" -o "$TMP" ./reader_writer_tas $arg $arg > /dev/null 2>&1
+        cat "$TMP" >> "$FILENAME" 
+    done
+done

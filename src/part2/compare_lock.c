@@ -2,6 +2,7 @@
 #include "tatas/tatas.h"
 #include <pthread.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <error.h>
 #include <errno.h>
 
@@ -29,7 +30,7 @@ void *func(void *arg)
         } 
 
         // Section critique
-        for (int i=0; i<10000; i++)
+        for (int i=0; i<10000; i++);
 
         if (data->type_verrou == 0) // tas 
         {
@@ -46,7 +47,7 @@ void *func(void *arg)
 
 int main (int argc, char *argv[]) 
 {
-    if (argc < 2) 
+    if (argc < 3) 
         error(EXIT_FAILURE, errno, "Nombre incorrect de paramètres: %d", argc);
 
     int nb_thread = atoi(argv[1]), type_verrou = atoi(argv[2]), err;
