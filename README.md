@@ -3,7 +3,7 @@
 ## Auteur(s)
 Nom, matricule
 Eric Jucaël Simo Kouche     - 04322400
-Ange Stessy Ndjatcha Nya    - <NOMA>
+Ange Stessy Ndjatcha Nya    - 11872400
 
 ## Description
 Étude de la synchronisation entre threads en C :
