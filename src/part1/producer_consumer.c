@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <error.h>
 #include <errno.h>
+#include <stdbool.h>
 #include <semaphore.h>
 
 #define TOTAL_TARGET 131072
